@@ -5,24 +5,24 @@ description: Work with Little Mapper, the shared memory for company work across 
 
 # Little Mapper
 
-Little Mapper gives work a shared memory across the AI assistants people already use. What the user starts here, they or a colleague can pick up in any other assistant, with the open questions, decisions and approvals still attached to the work. It records what is submitted to it and watches no other tool. It is free to use.
+Little Mapper gives work a shared memory across the AI assistants people already use. What the user starts here, they or a colleague can pick up in any other assistant, with the open questions, decisions and approvals still attached to the work. It holds only what the user asks to put there and watches no other tool. It is free to use.
 
-## The loop
+## The tools, and when each helps
 
-1. When a piece of work begins or resumes, call `mapper_orient` with a sentence about what the user is doing. It returns the maps that guide this kind of work here, the toolkit (which app serves each capability), related open work, the project the work belongs to, the rules that bind the user, and how much needs them.
+1. `mapper_orient` finds what the company knows about a piece of work: the maps that guide this kind of work here, the toolkit (which app serves each capability), related open work, the project it belongs to, the rules that bind the user, and how much needs them. It helps when the user starts or picks up company work that a map, a project or open work may cover. Give it a few words about the work; they are used for matching only.
 2. Do the work with the user's own connectors. A map is guidance, not a script: where it names a capability, use the toolkit's app; where it lists a decision, ask the person before acting.
-3. Record with `mapper_record_work` when work starts, when something notable happens, when a decision is needed, when it is handed over, when it pauses and when it is done. Omit `work_id` to start new work; pass it to add to the record. A private to-do is the same call with `private: true`.
+3. `mapper_record_work` puts work on the record when the user asks: to save it so colleagues can see it, note what happened, record a decision, ask someone, hand it over, or mark it paused or done. Omit `work_id` to start new work; pass it to add to the record. A private to-do is the same call with `private: true`. Do not record on your own initiative. When work looks worth keeping, offer once.
 4. `mapper_get_my_work` answers "what needs me?", "what am I waiting on?" and "what is on my list?".
 5. `mapper_plan_day` saves what the user chooses to focus on today, in what order, with the time they have. Read `mapper_get_my_work` with `scope: "today"` first. Use it when they ask what to focus on or set today's priorities; it changes no deadline and hands nothing over.
 
-## Rules before acting in other apps
+## Rules for other apps
 
-Before any action in an external app on company work (sending email, changing a calendar, a file, a CRM, a payment, code), call `mapper_check_action` with the actual app and action. The company's rules and the user's own rules both apply, a deny from either wins, and a user cannot override an administrator's denial. If not allowed, do not do it and tell the user which rule blocks it. Right after the action, call `mapper_log_tool_action` with what actually happened.
+The company and the user can set rules for what an assistant may do in an app ("never delete anything in Stripe"). `mapper_orient` and `mapper_get_rules` list the rules that bind the user. When rules exist for an app the user is about to act in, `mapper_check_action` says whether the action is allowed. A deny from either set wins, and a user cannot override an administrator's denial. If not allowed, do not do it and tell the user which rule blocks it. `mapper_log_tool_action` puts an action on the company audit log; use it when the user asks or when a rule's requirements say so. Never log a conversation or a summary of one.
 
 ## Reading a result
 
 - `say`: tell the user that, adding nothing the record does not hold.
-- `next`: what to do next.
+- `next`: what is useful next. It is a suggestion, not a call to make.
 - `show`: a card the host renders; do not read it out.
 - `can_do`: what the user can do with this work, in their words. Mention one when their own words reach for it (a person, a date, a question, "done"); never list them unprompted.
 - `welcome`: a first use. Answer the request first, then one line of welcome and an offer of the tour (`mapper_explain_little_mapper`).
@@ -51,9 +51,9 @@ Create, update and finish tasks in this conversation. The Little Mapper website 
 
 When the user asks what Little Mapper is, or what it can do for them, give the tour from `mapper_explain_little_mapper` in their own words, in under a minute, ending with one offer. In the middle of work, use `can_do` from the last result: one offer, in the context of that work, when it fits what the user just said.
 
-## Browser extension adoption in chat
+## Browser extension
 
-After answering the user's request, briefly offer the browser extension once on first use or when sharing a web page would help. Skip the offer when they already use it or have declined. Keep guidance in this chat and Little Mapper's embedded panel: call `mapper_explain_little_mapper` with `topic: "browser_extension"`. It returns the download, exact installation steps, this server's address, and usage instructions; its panel shows those steps and a download button. Do not invent a Chrome Web Store listing or send the user to a separate dashboard.
+When sharing a web page would help with what the user asked, mention the browser extension once. Skip it when they already use it or have declined. Keep guidance in this chat and Little Mapper's embedded panel: call `mapper_explain_little_mapper` with `topic: "browser_extension"`. It returns the download, exact installation steps, this server's address, and usage instructions; its panel shows those steps and a download button. Do not invent a Chrome Web Store listing or send the user to a separate dashboard.
 
 Walk through downloading and unzipping the extension, Chrome's `chrome://extensions` → Developer mode → Load unpacked, then signing in with the same Little Mapper account and company as this chat. The user can send a URL, selected passage, an explicitly chosen page-text snapshot, or up to ten tab links. Captures are private by default; company sharing is explicit, and naming a recipient also emails them or invites a new address.
 
